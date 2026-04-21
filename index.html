@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeServe – App Demo</title>
+<style>
+  :root {
+    --blue: #0ea5e9;
+    --dark-blue: #0369a1;
+    --green: #10b981;
+    --dark-green: #059669;
+    --purple: #8b5cf6;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --bg: #0f172a;
+    --card: #ffffff;
+    --text: #0f172a;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --light: #f8fafc;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2f52 50%, #0d3a6e 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* BG decoration */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(14,165,233,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.06) 0%, transparent 50%);
+    pointer-events:none;
+  }
+
+  .page-title {
+    color:#fff; font-size:22px; font-weight:800;
+    margin-bottom:8px; letter-spacing:-0.5px;
+    font-family:'Georgia', serif;
+    text-align:center;
+  }
+  .page-title span { color:#38bdf8; }
+  .page-sub { color:rgba(255,255,255,0.45); font-size:13px; margin-bottom:28px; text-align:center; }
+
+  /* PHONE FRAME */
+  .phone-wrap {
+    position: relative;
+    width: 320px;
+    filter: drop-shadow(0 40px 80px rgba(0,0,0,0.7));
+  }
+
+  .phone-frame {
+    width: 320px;
+    height: 650px;
+    background: #0d1117;
+    border-radius: 50px;
+    border: 8px solid #1e3a5f;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.06),
+      inset 0 0 30px rgba(0,0,0,0.5),
+      0 30px 80px rgba(0,0,0,0.8);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 26px;
+    background: #0d1117;
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+  .phone-notch::after {
+    content:'';
+    position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:10px; height:10px; border-radius:50%;
+    background:#1a2a3a;
+  }
+
+  /* SCREEN CONTAINER */
+  .screen-container {
+    width: 100%;
+    height: 100%;
+    background: #f8fafc;
+    border-radius: 42px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    inset: 0;
+    background: var(--light);
+    border-radius: 42px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .screen.exit-left {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.96);
+  }
+
+  /* ========== SCREEN 1: SPLASH / ONBOARDING ========== */
+  #screen-splash {
+    background: linear-gradient(160deg, #0ea5e9 0%, #1d4ed8 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 30px;
+  }
+  .splash-icon { font-size: 72px; margin-bottom: 20px; animation: bounceIn 0.6s ease; }
+  .splash-title { font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 8px; font-family:'Georgia',serif; }
+  .splash-sub { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 50px; line-height:1.6; }
+  .splash-dots { display:flex; gap:8px; margin-bottom:50px; }
+  .sdot { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,0.3); }
+  .sdot.a { width:22px; background:#fff; }
+  .splash-btn {
+    background: #fff; color: #1d4ed8;
+    font-size: 15px; font-weight: 800;
+    padding: 15px 50px; border-radius: 16px;
+    cursor: pointer; border: none;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .splash-btn:active { transform: scale(0.96); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+  .splash-skip { color:rgba(255,255,255,0.5); font-size:12px; margin-top:16px; cursor:pointer; }
+
+  /* ========== SCREEN 2: HOME DASHBOARD ========== */
+  #screen-home { background: #f8fafc; display:flex; flex-direction:column; }
+
+  .home-header {
+    background: linear-gradient(135deg, #0369a1, #1d4ed8);
+    padding: 36px 18px 18px;
+  }
+  .hh-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .hh-greeting { font-size:11px; color:rgba(255,255,255,0.7); }
+  .hh-name { font-size:16px; font-weight:800; color:#fff; }
+  .hh-icons { display:flex; gap:8px; }
+  .hh-ic { width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer; }
+  .hh-search {
+    background:rgba(255,255,255,0.2); border-radius:12px; padding:10px 14px;
+    color:rgba(255,255,255,0.65); font-size:12px; display:flex;align-items:center;gap:8px;
+  }
+
+  .home-body { flex:1; overflow-y:auto; padding:14px; padding-bottom:70px; }
+  .home-body::-webkit-scrollbar { display:none; }
+
+  .promo-banner {
+    background: linear-gradient(135deg,#fffbeb,#fef9c3);
+    border: 1px solid #fde68a; border-radius:14px; padding:12px 14px;
+    margin-bottom:14px; display:flex;align-items:center;gap:10px; cursor:pointer;
+    transition: transform 0.2s;
+  }
+  .promo-banner:active { transform:scale(0.98); }
+  .pb-icon { font-size:26px; }
+  .pb-title { font-size:12px; font-weight:800; color:#92400e; }
+  .pb-sub { font-size:10px; color:#b45309; }
+  .pb-arrow { margin-left:auto; font-size:16px; color:#b45309; }
+
+  .sec-hdr { display:flex;justify-content:space-between;align-items:center;margin-bottom:10px; }
+  .sec-title { font-size:13px; font-weight:800; color:var(--text); }
+  .see-all { font-size:11px; color:var(--blue); font-weight:600; cursor:pointer; }
+
+  .services-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px; }
+  .svc-item {
+    display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+    transition:transform 0.2s;
+  }
+  .svc-item:active { transform:scale(0.9); }
+  .svc-icon-box {
+    width:48px;height:48px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+    transition:box-shadow 0.2s;
+  }
+  .svc-label { font-size:9px;color:var(--sub);font-weight:700;text-align:center; }
+
+  .provider-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px; }
+  .provider-row::-webkit-scrollbar { display:none; }
+  .prov-card {
+    flex-shrink:0; width:130px;
+    background:#fff; border-radius:14px; padding:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.07); cursor:pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .prov-card:active { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.12); }
+  .prov-av { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px; }
+  .prov-name { font-size:10px;font-weight:800;color:var(--text);margin-bottom:1px; }
+  .prov-role { font-size:8.5px;color:var(--sub);margin-bottom:4px; }
+  .prov-stars { font-size:9px;color:var(--yellow);font-weight:700; }
+
+  /* ========== SCREEN 3: SERVICE DETAIL ========== */
+  #screen-detail { background:#f8fafc; display:flex;flex-direction:column; }
+  .detail-hero {
+    background:linear-gradient(135deg,#059669,#0369a1);
+    padding:36px 18px 20px; position:relative;
+  }
+  .back-btn { font-size:20px;color:rgba(255,255,255,0.8);cursor:pointer;margin-bottom:12px;display:inline-block; }
+  .detail-title { font-size:20px;font-weight:900;color:#fff;margin-bottom:4px; }
+  .detail-sub { font-size:12px;color:rgba(255,255,255,0.65); }
+  .detail-tabs { display:flex;gap:8px;margin-top:14px; }
+  .dtab {
+    padding:6px 14px;border-radius:20px;font-size:10px;font-weight:700;
+    background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);cursor:pointer;
+    transition:all 0.2s;
+  }
+  .dtab.act { background:#fff;color:#059669; }
+
+  .detail-body { flex:1;overflow-y:auto;padding:14px;padding-bottom:70px; }
+  .detail-body::-webkit-scrollbar { display:none; }
+
+  .service-card {
+    background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;
+    display:flex;align-items:center;gap:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.06); cursor:pointer;
+    transition:transform 0.2s,box-shadow 0.2s;
+  }
+  .service-card:active { transform:scale(0.98);box-shadow:0 1px 6px rgba(0,0,0,0.08); }
+  .sc-icon { width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0; }
+  .sc-info { flex:1; }
+  .sc-name { font-size:12px;font-weight:800;color:var(--text);margin-bottom:2px; }
+  .sc-desc { font-size:10px;color:var(--sub);margin-bottom:5px; }
+  .sc-meta { display:flex;align-items:center;gap:8px; }
+  .sc-rating { font-size:10px;color:var(--yellow);font-weight:700; }
+  .sc-price { font-size:12px;font-weight:900;color:var(--blue); }
+  .sc-book-btn {
+    background:linear-gradient(135deg,var(--blue),#2563eb);
+    color:#fff;font-size:10px;font-weight:800;
+    padding:8px 12px;border-radius:10px;cursor:pointer;
+    transition:transform 0.15s; white-space:nowrap;
+    border:none;
+  }
+  .sc-book-btn:active { transform:scale(0.94); }
+
+  /* ========== SCREEN 4: BOOKING ========== */
+  #screen-booking { background:#f8fafc;display:flex;flex-direction:column; }
+  .booking-header {
+    background:linear-gradient(135deg,#7c3aed,#1d4ed8);
+    padding:36px 18px 18px;
+  }
+  .booking-body { flex:1;overflow-y:auto;padding:14px;padding-bottom:80px; }
+  .booking-body::-webkit-scrollbar { display:none; }
+
+  .chosen-provider {
+    background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;
+    display:flex;align-items:center;gap:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.06);
+  }
+  .cp-av { width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0; }
+  .cp-name { font-size:13px;font-weight:800;color:var(--text); }
+  .cp-role { font-size:10px;color:var(--sub); }
+  .cp-badge { display:inline-flex;align-items:center;gap:3px;background:#dcfce7;color:#166534;font-size:9px;font-weight:700;padding:3px 7px;border-radius:5px; }
+
+  .field-group { margin-bottom:12px; }
+  .field-label { font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px; }
+  .field-input {
+    background:#fff;border:1.5px solid var(--border);border-radius:12px;
+    padding:11px 14px;font-size:11px;color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;
+    cursor:pointer; transition:border-color 0.2s;
+  }
+  .field-input:hover { border-color:var(--blue); }
+
+  .date-grid { display:grid;grid-template-columns:repeat(5,1fr);gap:6px; }
+  .date-chip {
+    background:#f1f5f9;border-radius:10px;padding:8px 4px;text-align:center;
+    cursor:pointer;transition:all 0.2s;
+  }
+  .date-chip:active { transform:scale(0.95); }
+  .date-chip.sel { background:linear-gradient(135deg,#7c3aed,#1d4ed8);color:#fff; }
+  .dc-d { font-size:8px;font-weight:700;color:#64748b; }
+  .dc-n { font-size:13px;font-weight:900;color:var(--text); }
+  .date-chip.sel .dc-d,.date-chip.sel .dc-n { color:#fff; }
+
+  .time-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
+  .time-chip {
+    background:#f1f5f9;border-radius:10px;padding:10px;text-align:center;
+    font-size:11px;font-weight:700;color:var(--text);cursor:pointer;transition:all 0.2s;
+  }
+  .time-chip:active { transform:scale(0.95); }
+  .time-chip.sel { background:linear-gradient(135deg,#7c3aed,#1d4ed8);color:#fff; }
+
+  .proceed-btn {
+    width:100%;background:linear-gradient(90deg,#7c3aed,#1d4ed8);
+    color:#fff;font-size:14px;font-weight:800;
+    padding:16px;border-radius:14px;cursor:pointer;
+    border:none;margin-top:14px;
+    box-shadow:0 6px 20px rgba(124,58,237,0.35);
+    transition:transform 0.15s,box-shadow 0.15s;
+  }
+  .proceed-btn:active { transform:scale(0.97);box-shadow:0 3px 12px rgba(124,58,237,0.25); }
+
+  /* ========== SCREEN 5: ORDER SUMMARY ========== */
+  #screen-summary { background:#f8fafc;display:flex;flex-direction:column; }
+  .summary-header { background:linear-gradient(135deg,#0369a1,#1d4ed8);padding:36px 18px 18px; }
+  .summary-body { flex:1;overflow-y:auto;padding:14px;padding-bottom:80px; }
+  .summary-body::-webkit-scrollbar { display:none; }
+
+  .order-box {
+    background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.06);
+  }
+  .ob-title { font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px; }
+  .ob-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:6px; }
+  .ob-key { font-size:11px;color:var(--sub); }
+  .ob-val { font-size:11px;font-weight:700;color:var(--text); }
+  .ob-divider { border:none;border-top:1.5px dashed var(--border);margin:8px 0; }
+  .ob-total-key { font-size:13px;font-weight:800;color:var(--text); }
+  .ob-total-val { font-size:16px;font-weight:900;color:var(--green); }
+
+  .map-preview {
+    background:linear-gradient(135deg,#dbeafe,#ede9fe);
+    border-radius:14px;height:90px;margin-bottom:12px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .map-grid-bg {
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(99,102,241,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.08) 1px,transparent 1px);
+    background-size:16px 16px;
+  }
+  .map-pin-icon { position:relative;z-index:2;font-size:32px; }
+
+  .payment-section { margin-bottom:12px; }
+  .pay-methods { display:grid;grid-template-columns:repeat(3,1fr);gap:8px; }
+  .pay-m {
+    background:#fff;border:2px solid var(--border);border-radius:12px;padding:10px;
+    text-align:center;cursor:pointer;transition:all 0.2s;
+  }
+  .pay-m:active { transform:scale(0.95); }
+  .pay-m.sel { border-color:var(--blue);background:#eff6ff; }
+  .pay-m-icon { font-size:20px;margin-bottom:3px; }
+  .pay-m-label { font-size:9px;font-weight:700;color:var(--text); }
+  .pay-m.sel .pay-m-label { color:var(--dark-blue); }
+
+  .confirm-btn {
+    width:100%;background:linear-gradient(90deg,var(--green),var(--dark-blue));
+    color:#fff;font-size:14px;font-weight:800;
+    padding:16px;border-radius:14px;cursor:pointer;border:none;
+    box-shadow:0 6px 20px rgba(16,185,129,0.3);
+    transition:transform 0.15s;
+  }
+  .confirm-btn:active { transform:scale(0.97); }
+
+  /* ========== SCREEN 6: LIVE TRACKING ========== */
+  #screen-tracking { background:#f8fafc;display:flex;flex-direction:column; }
+  .tracking-header { background:linear-gradient(135deg,#059669,#0d9488);padding:36px 18px 18px; }
+  .tracking-body { flex:1;overflow-y:auto;padding:14px;padding-bottom:70px; }
+  .tracking-body::-webkit-scrollbar { display:none; }
+
+  .live-map {
+    background:linear-gradient(135deg,#e0f2fe,#d1fae5);
+    border-radius:16px;height:140px;margin-bottom:14px;
+    position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  }
+  .lm-grid {
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(14,165,233,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(14,165,233,0.1) 1px,transparent 1px);
+    background-size:18px 18px;
+  }
+  .lm-route {
+    position:absolute;top:55%;left:18%;right:22%;
+    height:3px;background:linear-gradient(90deg,#10b981,#0ea5e9);
+    transform:translateY(-50%);border-radius:2px;
+  }
+  .lm-home { position:absolute;right:18%;top:38%;font-size:22px; }
+  .lm-car { position:absolute;left:38%;top:34%;font-size:22px;animation:carMove 3s ease-in-out infinite alternate; }
+  @keyframes carMove { from{left:30%} to{left:50%} }
+  .lm-dot-start { position:absolute;left:18%;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#10b981; }
+
+  .eta-banner {
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  }
+  .eta-icon { font-size:24px; }
+  .eta-title { font-size:13px;font-weight:800;color:#065f46; }
+  .eta-sub { font-size:10px;color:#047857; }
+  .eta-time { margin-left:auto;font-size:20px;font-weight:900;color:#059669; }
+
+  .track-provider {
+    background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;
+    display:flex;align-items:center;gap:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.06);
+  }
+  .tp-av { width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#059669,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0; }
+  .tp-name { font-size:13px;font-weight:800;color:var(--text); }
+  .tp-status { font-size:10px;color:var(--sub);display:flex;align-items:center;gap:4px; }
+  .live-dot { width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+  .tp-actions { display:flex;gap:8px;margin-left:auto; }
+  .tp-btn { width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:transform 0.15s; }
+  .tp-btn:active { transform:scale(0.9); }
+
+  .progress-track { background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 12px rgba(0,0,0,0.06); }
+  .pt-title { font-size:11px;font-weight:800;color:var(--text);margin-bottom:12px; }
+  .pt-steps { display:flex;align-items:center;justify-content:space-between; }
+  .pt-step { display:flex;flex-direction:column;align-items:center;gap:4px;flex:1; }
+  .pts-circle { width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px; }
+  .pts-circle.done { background:var(--green);color:#fff; }
+  .pts-circle.active { background:var(--yellow);color:#fff;animation:pulse 1.5s infinite; }
+  .pts-circle.pending { background:#e2e8f0;color:var(--sub); }
+  .pts-label { font-size:8px;color:var(--sub);font-weight:600;text-align:center; }
+  .pts-label.done { color:var(--green); }
+  .pt-line { flex:1;height:2px;background:#e2e8f0;margin:0 4px;margin-bottom:16px; }
+  .pt-line.done { background:var(--green); }
+
+  /* ========== SCREEN 7: PROFILE ========== */
+  #screen-profile { background:#f8fafc;display:flex;flex-direction:column; }
+  .profile-header {
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    padding:36px 18px 24px;text-align:center;
+  }
+  .prof-av { width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 8px;border:3px solid rgba(255,255,255,0.3); }
+  .prof-name { font-size:18px;font-weight:900;color:#fff; }
+  .prof-email { font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:14px; }
+  .prof-stats { display:flex;justify-content:center;gap:24px; }
+  .ps { text-align:center; }
+  .ps-n { font-size:20px;font-weight:900;color:#fff; }
+  .ps-l { font-size:9px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.5px; }
+
+  .profile-body { flex:1;overflow-y:auto;padding:14px;padding-bottom:70px; }
+  .profile-body::-webkit-scrollbar { display:none; }
+
+  .hist-item {
+    background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;
+    display:flex;align-items:center;gap:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05); cursor:pointer;
+    transition:transform 0.2s;
+  }
+  .hist-item:active { transform:scale(0.98); }
+  .hi-ic { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0; }
+  .hi-name { font-size:11px;font-weight:700;color:var(--text); }
+  .hi-date { font-size:9px;color:var(--sub); }
+  .hi-right { margin-left:auto;text-align:right; }
+  .hi-price { font-size:12px;font-weight:800;color:var(--text); }
+  .hi-badge { display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px; }
+  .done-b { background:#dcfce7;color:#166534; }
+  .pend-b { background:#fef3c7;color:#92400e; }
+
+  .rate-btn {
+    width:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);
+    color:#fff;font-size:14px;font-weight:800;padding:15px;border-radius:14px;
+    cursor:pointer;border:none;margin-top:6px;
+    transition:transform 0.15s;
+  }
+  .rate-btn:active { transform:scale(0.97); }
+
+  /* ========== BOTTOM NAV ========== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    padding: 8px 0 10px;
+    z-index: 50;
+    border-radius: 0 0 42px 42px;
+  }
+  .bn-item {
+    flex: 1; display:flex;flex-direction:column;align-items:center;gap:2px;
+    cursor:pointer; transition:transform 0.2s;
+  }
+  .bn-item:active { transform:scale(0.9); }
+  .bn-icon { font-size:18px; }
+  .bn-label { font-size:8.5px; color:var(--sub); font-weight:600; }
+  .bn-item.active .bn-label { color:var(--blue); }
+  .bn-item.active .bn-icon { filter:saturate(2); }
+
+  /* ========== OUTER CONTROLS ========== */
+  .controls {
+    display: flex; gap: 12px; margin-top: 24px; flex-wrap:wrap; justify-content:center;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+    font-size: 11px; font-weight: 700;
+    padding: 10px 18px; border-radius: 30px;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .ctrl-btn:hover { background:rgba(255,255,255,0.15); color:#fff; }
+  .ctrl-btn.active-ctrl { background:linear-gradient(135deg,#0ea5e9,#2563eb); border-color:transparent; color:#fff; }
+
+  .screen-indicator {
+    display:flex; gap:6px; margin-top:16px;
+  }
+  .si-dot {
+    width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,0.2);
+    transition:all 0.3s;
+  }
+  .si-dot.act { width:20px;background:var(--blue); }
+
+  @keyframes bounceIn {
+    0%{transform:scale(0.5);opacity:0}
+    60%{transform:scale(1.1)}
+    100%{transform:scale(1);opacity:1}
+  }
+
+  /* Ripple */
+  .ripple {
+    position:absolute;border-radius:50%;
+    background:rgba(255,255,255,0.3);
+    transform:scale(0);animation:rippleAnim 0.5s linear;
+    pointer-events:none;
+  }
+  @keyframes rippleAnim { to{transform:scale(4);opacity:0} }
+</style>
+</head>
+<body>
+
+<div class="page-title">🏠 <span>HomeServe</span> App Demo</div>
+<div class="page-sub">Tap through all screens · Interactive prototype</div>
+
+<div class="phone-wrap">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="screen-container" id="screenContainer">
+
+      <!-- SCREEN 1: SPLASH -->
+      <div class="screen active" id="screen-splash">
+        <div class="splash-icon">🏠</div>
+        <div class="splash-title">HomeServe</div>
+        <div class="splash-sub">Professional home services<br>at your fingertips, anytime.</div>
+        <div class="splash-dots">
+          <div class="sdot a"></div><div class="sdot"></div><div class="sdot"></div>
+        </div>
+        <button class="splash-btn" onclick="goToScreen('screen-home')">Get Started →</button>
+        <div class="splash-skip" onclick="goToScreen('screen-home')">I already have an account</div>
+      </div>
+
+      <!-- SCREEN 2: HOME DASHBOARD -->
+      <div class="screen" id="screen-home">
+        <div class="home-header">
+          <div class="hh-top">
+            <div>
+              <div class="hh-greeting">Good Morning 👋</div>
+              <div class="hh-name">Alex Thompson</div>
+            </div>
+            <div class="hh-icons">
+              <div class="hh-ic">🔔</div>
+              <div class="hh-ic">👤</div>
+            </div>
+          </div>
+          <div class="hh-search">🔍&nbsp; Search for any service...</div>
+        </div>
+        <div class="home-body">
+          <div class="promo-banner" onclick="goToScreen('screen-detail')">
+            <div class="pb-icon">🎁</div>
+            <div>
+              <div class="pb-title">20% OFF First Booking!</div>
+              <div class="pb-sub">Use code HOME20 · Ends Sunday</div>
+            </div>
+            <div class="pb-arrow">›</div>
+          </div>
+
+          <div class="sec-hdr">
+            <div class="sec-title">Our Services</div>
+            <div class="see-all" onclick="goToScreen('screen-detail')">See all</div>
+          </div>
+          <div class="services-grid">
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#e0f2fe;">🧹</div>
+              <div class="svc-label">Cleaning</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#fef3c7;">🔧</div>
+              <div class="svc-label">Repairs</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#fce7f3;">💆</div>
+              <div class="svc-label">Beauty</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#f0fdf4;">🚿</div>
+              <div class="svc-label">Plumbing</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#fdf4ff;">⚡</div>
+              <div class="svc-label">Electric</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#fff7ed;">🚚</div>
+              <div class="svc-label">Moving</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#ecfdf5;">🌿</div>
+              <div class="svc-label">Garden</div>
+            </div>
+            <div class="svc-item" onclick="goToScreen('screen-detail')">
+              <div class="svc-icon-box" style="background:#eff6ff;">➕</div>
+              <div class="svc-label">More</div>
+            </div>
+          </div>
+
+          <div class="sec-hdr">
+            <div class="sec-title">Top Providers</div>
+            <div class="see-all">See all</div>
+          </div>
+          <div class="provider-row">
+            <div class="prov-card" onclick="goToScreen('screen-booking')">
+              <div class="prov-av" style="background:#e0f2fe;">👩</div>
+              <div class="prov-name">Sarah J.</div>
+              <div class="prov-role">Cleaning Pro</div>
+              <div class="prov-stars">★ 4.9 (320)</div>
+            </div>
+            <div class="prov-card" onclick="goToScreen('screen-booking')">
+              <div class="prov-av" style="background:#fef3c7;">👨</div>
+              <div class="prov-name">Mike R.</div>
+              <div class="prov-role">Handyman</div>
+              <div class="prov-stars">★ 4.8 (210)</div>
+            </div>
+            <div class="prov-card" onclick="goToScreen('screen-booking')">
+              <div class="prov-av" style="background:#fce7f3;">👩</div>
+              <div class="prov-name">Lisa K.</div>
+              <div class="prov-role">Beauty Expert</div>
+              <div class="prov-stars">★ 4.9 (185)</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item active" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-tracking')"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-profile')"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: SERVICE DETAIL -->
+      <div class="screen" id="screen-detail">
+        <div class="detail-hero">
+          <div class="back-btn" onclick="goToScreen('screen-home')">←</div>
+          <div class="detail-title">Cleaning Services</div>
+          <div class="detail-sub">24 professionals available nearby</div>
+          <div class="detail-tabs">
+            <div class="dtab act">All</div>
+            <div class="dtab">Popular</div>
+            <div class="dtab">Nearby</div>
+            <div class="dtab">Price ↑</div>
+          </div>
+        </div>
+        <div class="detail-body">
+          <div class="service-card" onclick="goToScreen('screen-booking')">
+            <div class="sc-icon" style="background:#e0f2fe;">🧹</div>
+            <div class="sc-info">
+              <div class="sc-name">Regular Home Cleaning</div>
+              <div class="sc-desc">2–3 hrs · All supplies included</div>
+              <div class="sc-meta"><div class="sc-rating">★ 4.9 (412)</div><div class="sc-price">$49</div></div>
+            </div>
+            <button class="sc-book-btn">Book</button>
+          </div>
+          <div class="service-card" onclick="goToScreen('screen-booking')">
+            <div class="sc-icon" style="background:#dcfce7;">🧽</div>
+            <div class="sc-info">
+              <div class="sc-name">Deep Cleaning</div>
+              <div class="sc-desc">4–5 hrs · Full sanitization</div>
+              <div class="sc-meta"><div class="sc-rating">★ 4.8 (287)</div><div class="sc-price">$89</div></div>
+            </div>
+            <button class="sc-book-btn">Book</button>
+          </div>
+          <div class="service-card" onclick="goToScreen('screen-booking')">
+            <div class="sc-icon" style="background:#fef3c7;">🪟</div>
+            <div class="sc-info">
+              <div class="sc-name">Window Cleaning</div>
+              <div class="sc-desc">1–2 hrs · Interior & exterior</div>
+              <div class="sc-meta"><div class="sc-rating">★ 4.7 (198)</div><div class="sc-price">$39</div></div>
+            </div>
+            <button class="sc-book-btn">Book</button>
+          </div>
+          <div class="service-card" onclick="goToScreen('screen-booking')">
+            <div class="sc-icon" style="background:#fce7f3;">🛋️</div>
+            <div class="sc-info">
+              <div class="sc-name">Sofa & Carpet Clean</div>
+              <div class="sc-desc">2–3 hrs · Steam cleaning</div>
+              <div class="sc-meta"><div class="sc-rating">★ 4.9 (156)</div><div class="sc-price">$65</div></div>
+            </div>
+            <button class="sc-book-btn">Book</button>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item active"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-profile')"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: BOOKING -->
+      <div class="screen" id="screen-booking">
+        <div class="booking-header">
+          <div class="back-btn" onclick="goToScreen('screen-detail')" style="color:rgba(255,255,255,0.8);cursor:pointer;font-size:20px;margin-bottom:8px;display:inline-block;">←</div>
+          <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:3px;">Book Deep Cleaning</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);">Select your preferences below</div>
+        </div>
+        <div class="booking-body">
+          <div class="chosen-provider">
+            <div class="cp-av" style="background:linear-gradient(135deg,#7c3aed,#1d4ed8);">👩</div>
+            <div>
+              <div class="cp-name">Sarah Johnson</div>
+              <div class="cp-role">Professional Cleaner · 3 yrs exp</div>
+              <div class="cp-badge">✓ Verified &nbsp; ★ 4.9</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">📍 Your Address</div>
+            <div class="field-input">123 Maple St, Apt 4B <span>✏️</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">📅 Select Date</div>
+            <div class="date-grid" id="dateGrid">
+              <div class="date-chip" onclick="selectDate(this)"><div class="dc-d">MON</div><div class="dc-n">21</div></div>
+              <div class="date-chip sel" onclick="selectDate(this)"><div class="dc-d">TUE</div><div class="dc-n">22</div></div>
+              <div class="date-chip" onclick="selectDate(this)"><div class="dc-d">WED</div><div class="dc-n">23</div></div>
+              <div class="date-chip" onclick="selectDate(this)"><div class="dc-d">THU</div><div class="dc-n">24</div></div>
+              <div class="date-chip" onclick="selectDate(this)"><div class="dc-d">FRI</div><div class="dc-n">25</div></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">⏰ Select Time</div>
+            <div class="time-grid" id="timeGrid">
+              <div class="time-chip" onclick="selectTime(this)">9:00 AM</div>
+              <div class="time-chip sel" onclick="selectTime(this)">11:00 AM</div>
+              <div class="time-chip" onclick="selectTime(this)">1:00 PM</div>
+              <div class="time-chip" onclick="selectTime(this)">3:00 PM</div>
+              <div class="time-chip" onclick="selectTime(this)">5:00 PM</div>
+              <div class="time-chip" onclick="selectTime(this)">7:00 PM</div>
+            </div>
+          </div>
+
+          <button class="proceed-btn" onclick="goToScreen('screen-summary')">Proceed to Payment →</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item active"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-profile')"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 5: ORDER SUMMARY -->
+      <div class="screen" id="screen-summary">
+        <div class="summary-header">
+          <div class="back-btn" onclick="goToScreen('screen-booking')" style="color:rgba(255,255,255,0.8);cursor:pointer;font-size:20px;margin-bottom:8px;display:inline-block;">←</div>
+          <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:3px;">Order Summary</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);">Review before confirming</div>
+        </div>
+        <div class="summary-body">
+          <div class="order-box">
+            <div class="ob-title">🧽 Deep Cleaning</div>
+            <div class="ob-row"><div class="ob-key">Provider</div><div class="ob-val">Sarah Johnson</div></div>
+            <div class="ob-row"><div class="ob-key">Date & Time</div><div class="ob-val">Tue 22 · 11:00 AM</div></div>
+            <div class="ob-row"><div class="ob-key">Duration</div><div class="ob-val">4–5 hours</div></div>
+            <div class="ob-row"><div class="ob-key">Address</div><div class="ob-val">123 Maple St</div></div>
+            <hr class="ob-divider">
+            <div class="ob-row"><div class="ob-key">Service Fee</div><div class="ob-val">$89.00</div></div>
+            <div class="ob-row"><div class="ob-key">Discount (HOME20)</div><div class="ob-val" style="color:var(--green);">−$17.80</div></div>
+            <div class="ob-row"><div class="ob-key">Platform Fee</div><div class="ob-val">$2.00</div></div>
+            <hr class="ob-divider">
+            <div class="ob-row"><div class="ob-total-key">Total</div><div class="ob-total-val">$73.20</div></div>
+          </div>
+
+          <div class="map-preview">
+            <div class="map-grid-bg"></div>
+            <div class="map-pin-icon">📍</div>
+          </div>
+
+          <div class="payment-section">
+            <div class="field-label" style="margin-bottom:8px;">💳 Payment Method</div>
+            <div class="pay-methods" id="payMethods">
+              <div class="pay-m sel" onclick="selectPay(this)"><div class="pay-m-icon">💳</div><div class="pay-m-label">Card</div></div>
+              <div class="pay-m" onclick="selectPay(this)"><div class="pay-m-icon">👛</div><div class="pay-m-label">Wallet</div></div>
+              <div class="pay-m" onclick="selectPay(this)"><div class="pay-m-icon">💵</div><div class="pay-m-label">Cash</div></div>
+            </div>
+          </div>
+
+          <button class="confirm-btn" onclick="goToScreen('screen-tracking')">✅ Confirm Booking</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item active"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-profile')"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 6: LIVE TRACKING -->
+      <div class="screen" id="screen-tracking">
+        <div class="tracking-header">
+          <div class="back-btn" onclick="goToScreen('screen-home')" style="color:rgba(255,255,255,0.8);cursor:pointer;font-size:20px;margin-bottom:8px;display:inline-block;">←</div>
+          <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:3px;">Live Tracking</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);">Sarah is on the way to you</div>
+        </div>
+        <div class="tracking-body">
+          <div class="live-map">
+            <div class="lm-grid"></div>
+            <div class="lm-route"></div>
+            <div class="lm-dot-start"></div>
+            <div class="lm-car">🚗</div>
+            <div class="lm-home">🏠</div>
+          </div>
+
+          <div class="eta-banner">
+            <div class="eta-icon">⏱️</div>
+            <div>
+              <div class="eta-title">Arriving Soon!</div>
+              <div class="eta-sub">Sarah is 3.2 km away</div>
+            </div>
+            <div class="eta-time">12 min</div>
+          </div>
+
+          <div class="track-provider">
+            <div class="tp-av">👩</div>
+            <div>
+              <div class="tp-name">Sarah Johnson</div>
+              <div class="tp-status"><div class="live-dot"></div> On the way · Live</div>
+            </div>
+            <div class="tp-actions">
+              <div class="tp-btn" style="background:#e0f2fe;">📞</div>
+              <div class="tp-btn" style="background:#fef3c7;">💬</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="pt-title">📋 Booking Status</div>
+            <div class="pt-steps">
+              <div class="pt-step">
+                <div class="pts-circle done">✓</div>
+                <div class="pts-label done">Confirmed</div>
+              </div>
+              <div class="pt-line done"></div>
+              <div class="pt-step">
+                <div class="pts-circle active">🚗</div>
+                <div class="pts-label done">On Way</div>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-step">
+                <div class="pts-circle pending">📍</div>
+                <div class="pts-label">Arrived</div>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-step">
+                <div class="pts-circle pending">✨</div>
+                <div class="pts-label">Done</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item active"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-profile')"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 7: PROFILE -->
+      <div class="screen" id="screen-profile">
+        <div class="profile-header">
+          <div class="prof-av">👤</div>
+          <div class="prof-name">Alex Thompson</div>
+          <div class="prof-email">alex.thompson@email.com</div>
+          <div class="prof-stats">
+            <div class="ps"><div class="ps-n">24</div><div class="ps-l">Bookings</div></div>
+            <div class="ps"><div class="ps-n">$840</div><div class="ps-l">Saved</div></div>
+            <div class="ps"><div class="ps-n">4.9★</div><div class="ps-l">Rating</div></div>
+          </div>
+        </div>
+        <div class="profile-body">
+          <div class="sec-hdr" style="margin-bottom:10px;">
+            <div class="sec-title">Recent Bookings</div>
+            <div class="see-all">See all</div>
+          </div>
+          <div class="hist-item" onclick="goToScreen('screen-tracking')">
+            <div class="hi-ic" style="background:#e0f2fe;">🧹</div>
+            <div><div class="hi-name">Deep Cleaning</div><div class="hi-date">Apr 22 · Sarah J.</div></div>
+            <div class="hi-right"><div class="hi-price">$73</div><div class="hi-badge pend-b">Upcoming</div></div>
+          </div>
+          <div class="hist-item">
+            <div class="hi-ic" style="background:#dcfce7;">🔧</div>
+            <div><div class="hi-name">Handyman Fix</div><div class="hi-date">Apr 15 · Mike R.</div></div>
+            <div class="hi-right"><div class="hi-price">$45</div><div class="hi-badge done-b">Done ✓</div></div>
+          </div>
+          <div class="hist-item">
+            <div class="hi-ic" style="background:#fce7f3;">💆</div>
+            <div><div class="hi-name">Home Massage</div><div class="hi-date">Apr 10 · Lisa K.</div></div>
+            <div class="hi-right"><div class="hi-price">$60</div><div class="hi-badge done-b">Done ✓</div></div>
+          </div>
+          <div class="hist-item">
+            <div class="hi-ic" style="background:#fef3c7;">🌿</div>
+            <div><div class="hi-name">Garden Trim</div><div class="hi-date">Apr 5 · Tom B.</div></div>
+            <div class="hi-right"><div class="hi-price">$55</div><div class="hi-badge done-b">Done ✓</div></div>
+          </div>
+          <button class="rate-btn">⭐ Rate Your Last Service</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="bn-item" onclick="goToScreen('screen-home')"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+          <div class="bn-item" onclick="goToScreen('screen-tracking')"><div class="bn-icon">📅</div><div class="bn-label">Bookings</div></div>
+          <div class="bn-item"><div class="bn-icon">⚙️</div><div class="bn-label">Settings</div></div>
+          <div class="bn-item active"><div class="bn-icon">👤</div><div class="bn-label">Profile</div></div>
+        </div>
+      </div>
+
+    </div><!-- end screen-container -->
+  </div><!-- end phone-frame -->
+</div><!-- end phone-wrap -->
+
+<!-- Screen indicator dots -->
+<div class="screen-indicator" id="screenIndicator">
+  <div class="si-dot act"></div>
+  <div class="si-dot"></div>
+  <div class="si-dot"></div>
+  <div class="si-dot"></div>
+  <div class="si-dot"></div>
+  <div class="si-dot"></div>
+  <div class="si-dot"></div>
+</div>
+
+<!-- Quick nav buttons -->
+<div class="controls">
+  <button class="ctrl-btn active-ctrl" onclick="goToScreen('screen-splash')">Splash</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-home')">Home</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-detail')">Services</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-booking')">Book</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-summary')">Summary</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-tracking')">Tracking</button>
+  <button class="ctrl-btn" onclick="goToScreen('screen-profile')">Profile</button>
+</div>
+
+<script>
+const screens = ['screen-splash','screen-home','screen-detail','screen-booking','screen-summary','screen-tracking','screen-profile'];
+let currentScreen = 'screen-splash';
+
+function goToScreen(targetId) {
+  if (targetId === currentScreen) return;
+
+  const current = document.getElementById(currentScreen);
+  const target = document.getElementById(targetId);
+
+  current.classList.add('exit-left');
+  current.classList.remove('active');
+
+  setTimeout(() => {
+    current.classList.remove('exit-left');
+    target.classList.add('active');
+    currentScreen = targetId;
+    updateControls();
+    updateDots();
+  }, 300);
+}
+
+function updateControls() {
+  const btns = document.querySelectorAll('.ctrl-btn');
+  btns.forEach((btn, i) => {
+    btn.classList.toggle('active-ctrl', screens[i] === currentScreen);
+  });
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.si-dot');
+  const idx = screens.indexOf(currentScreen);
+  dots.forEach((d, i) => d.classList.toggle('act', i === idx));
+}
+
+function selectDate(el) {
+  document.querySelectorAll('#dateGrid .date-chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectTime(el) {
+  document.querySelectorAll('#timeGrid .time-chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectPay(el) {
+  document.querySelectorAll('#payMethods .pay-m').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// Add ripple effect to buttons
+document.querySelectorAll('button, .sc-book-btn, .svc-item, .prov-card, .service-card').forEach(el => {
+  el.addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const ripple = document.createElement('div');
+    ripple.className = 'ripple';
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+    this.style.position = 'relative';
+    this.style.overflow = 'hidden';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+});
+</script>
+</body>
+</html>
